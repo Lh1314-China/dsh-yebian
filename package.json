@@ -1,6 +1,6 @@
 {
   "name": "dsh-yebian",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Night Letter (夜笺) — a self-contained dialogue-fiction studio for DSH: two rooms (one-on-one talk and a 2–3 character scene), per-session and per-character memory, sticker galleries, wallpapers, music, and an editable OpenAI-compatible endpoint. Data lives entirely in the plugin's own directory.",
   "main": "index.js",
@@ -66,6 +66,14 @@
     "writing",
     "chat-novel",
     "sidebar",
+    "interactive-fiction",
+    "character-chat",
+    "ai-roleplay",
+    "story-generator",
+    "local-first",
+    "romance",
+    "visual-novel",
+    "dsh-yebian",
     "暧昧",
     "对话小说"
   ]
