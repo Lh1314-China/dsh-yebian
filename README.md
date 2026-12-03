@@ -100,7 +100,7 @@ dsh plugin add dsh-yebian
 
 ## 兼容性
 
-- `dsh`：`>=0.2.1-rc.2 <0.5.0`；Node `>=22`。
+- `dsh`：`>=0.2.1-rc.2 <0.5.0`；Node `>=22.13`。
 - 只用 Node 内置模块，没有第三方依赖；没有 `webServer` 的 profile 会明确警告，不会静默消失。
 
 ## 发布注意（重要）
