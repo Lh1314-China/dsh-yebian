@@ -15,7 +15,7 @@
 
 **一键包（Windows，推荐给普通用户）**
 
-下载 Release 里的 `dsh-yebian-0.1.0-oneclick.zip`，解压后双击 `install.cmd`。
+下载 Release 里的 `dsh-yebian-0.1.1-oneclick.zip`，解压后双击 `install.cmd`。
 它会自动找到 DSH 的 CLI、把插件装进当前 profile 并启用 bundle；装完**完全退出 DSH 再打开**。
 
 **npm**
@@ -26,7 +26,7 @@ dsh plugin add dsh-yebian
 
 **图形界面**
 
-`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.1.0.tgz`。
+`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.1.1.tgz`。
 
 装完**重启 DSH**（host 是主进程加载的），左侧栏会出现「夜笺」。
 
