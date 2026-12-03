@@ -671,7 +671,6 @@ window.__ModuleLoader__.load({
       const toggleCast = (id) => {
         setCast((prev) => {
           if (prev.includes(id)) return prev.filter((x) => x !== id);
-          if (prev.length >= 3) { show('最多 3 个角色。', 'error'); return prev; }
           return [...prev, id];
         });
       };
@@ -727,8 +726,8 @@ window.__ModuleLoader__.load({
         return h('div', { style: { ...card, color: T.text, overflowY: 'auto' } },
           h('div', { style: { fontSize: 14, fontWeight: 600, marginBottom: 4 } }, '开一场戏'),
           h('div', { style: { fontSize: 12, color: T.muted, marginBottom: 14, lineHeight: 1.7 } },
-            '挑 2–3 个角色，写一句场景，然后让她们自己演。旁白会把镜头接起来。'),
-          h(Field, { label: '角色（已选 ' + cast.length + '/3，至少 2 个）' },
+            '挑 2 个以上角色（不设上限），写一句场景，然后让她们自己演。旁白会把镜头接起来。'),
+          h(Field, { label: '角色（已选 ' + cast.length + '，至少 2 个，不设上限）' },
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 8 } },
               castPool.map((p) => {
                 const on = cast.includes(p.id);
@@ -761,7 +760,7 @@ window.__ModuleLoader__.load({
             err ? h('div', { style: { color: '#d08a85', fontSize: 12 } }, err) : null),
           cast.length < 2
             ? h('div', { style: { fontSize: 11, color: T.muted, marginTop: 8, lineHeight: 1.6 } },
-              cast.length === 0 ? '剧场要两个人才能演：点上面的角色卡选中（最多 3 个）。' : '还差 1 个角色：再点一张卡，按钮就会亮。')
+              cast.length === 0 ? '剧场要两个人才能演：点上面的角色卡选中，选多少个都行。' : '还差 1 个角色：再点一张卡，按钮就会亮。')
             : null,
         );
       }
@@ -777,9 +776,10 @@ window.__ModuleLoader__.load({
           flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column',
         },
       },
-        h('div', { style: { position: 'relative', zIndex: 1, padding: '12px 16px', ...row, borderBottom: '1px solid rgba(255,255,255,0.12)' } },
-          castPersonas.map((p) => h('div', { key: p.id, style: { display: 'flex', alignItems: 'center', gap: 6 } },
-            h(Avatar, { persona: p, size: 28 }), h('span', { style: { fontSize: 12 } }, p.name))),
+        h('div', { style: { position: 'relative', zIndex: 1, padding: '12px 16px', ...row, flexWrap: 'wrap', rowGap: 6, borderBottom: '1px solid rgba(255,255,255,0.12)' } },
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 96, overflowY: 'auto', minWidth: 0 } },
+            castPersonas.map((p) => h('div', { key: p.id, style: { display: 'flex', alignItems: 'center', gap: 6 } },
+              h(Avatar, { persona: p, size: 28 }), h('span', { style: { fontSize: 12 } }, p.name)))),
           h('div', { style: { flex: 1 } }),
           h('select', {
             value: sessionId, onChange: async (e) => {

@@ -581,7 +581,11 @@ export function apply(ctx, config) {
         if (sess.meta.room !== 'room2') return deny(res, '这不是剧场房间的会话', 400);
         const cfg = store.getLlm();
         if (!cfg.apiKey) return deny(res, '还没配置接入：去「接入」页填 API Key。', 400);
-        const cast = (sess.meta.cast || []).map((id) => store.getPersona(id)).filter(Boolean);
+        const castIds = [];
+        for (const id of (sess.meta.cast || [])) {
+          if (typeof id === 'string' && !castIds.includes(id)) castIds.push(id);
+        }
+        const cast = castIds.map((id) => store.getPersona(id)).filter(Boolean);
         if (!cast.length) return deny(res, '先给这场戏选至少一个角色。', 400);
         if (busy.has(sid)) return deny(res, '这一段还在生成，等它演完。', 409);
 

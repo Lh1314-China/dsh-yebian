@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Night Letter",
-    "description": "A dialogue-fiction studio: room one is a one-on-one intimate chat, room two is a 2–3 character scene that plays itself with narration. Characters, sessions, memory, sticker galleries, wallpapers, music, endpoint, and templates are owned by the plugin; its data stays inside the plugin directory and never touches DSH sessions or memory."
+    "description": "A dialogue-fiction studio: room one is a one-on-one intimate chat, room two is a scene with 2 or more characters (no upper limit) that plays itself with narration. Characters, sessions, memory, sticker galleries, wallpapers, music, endpoint, and templates are owned by the plugin; its data stays inside the plugin directory and never touches DSH sessions or memory."
   },
   "ui": {
     "sidebar": "Night Letter"

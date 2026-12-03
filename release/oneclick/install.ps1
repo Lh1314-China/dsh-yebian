@@ -6,16 +6,16 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$tgz = Join-Path $here 'dsh-yebian-0.1.1.tgz'
+$tgz = Join-Path $here 'dsh-yebian-0.2.0.tgz'
 if (-not (Test-Path $tgz)) {
-  Write-Host "[x] dsh-yebian-0.1.1.tgz not found next to this script." -ForegroundColor Red
+  Write-Host "[x] dsh-yebian-0.2.0.tgz not found next to this script." -ForegroundColor Red
   exit 1
 }
 
 # Verify the package hash before running anything.
 $sumFile = Join-Path $here 'SHA256SUMS.txt'
 if (Test-Path $sumFile) {
-  $line = Get-Content $sumFile | Where-Object { $_ -match 'dsh-yebian-0\.1\.1\.tgz' } | Select-Object -First 1
+  $line = Get-Content $sumFile | Where-Object { $_ -match 'dsh-yebian-0\.2\.0\.tgz' } | Select-Object -First 1
   if ($line) {
     $expected = ($line -split '\s+')[0].ToUpper()
     $actual = (Get-FileHash $tgz -Algorithm SHA256).Hash.ToUpper()
@@ -81,7 +81,7 @@ foreach ($c in ($candidates | Where-Object { $_ })) {
 }
 if (-not $cli) {
   Write-Host "[x] DSH CLI (dsh.cmd) was not found." -ForegroundColor Red
-  Write-Host "    Open DSH -> Plugins -> Add plugin and pick dsh-yebian-0.1.1.tgz manually."
+  Write-Host "    Open DSH -> Plugins -> Add plugin and pick dsh-yebian-0.2.0.tgz manually."
   exit 2
 }
 

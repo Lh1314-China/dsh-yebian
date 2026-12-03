@@ -189,9 +189,11 @@ ok('没配 key 时明确报错（不是静默）', () => {
 const sessions = await call('GET', '/__yebian/sessions');
 ok('会话列表', () => assert.equal(sessions.json.items.length, 1));
 
+const personas = await call('GET', '/__yebian/personas');
 const health = await call('GET', '/__yebian/health');
 ok('健康检查', () => {
-  assert.equal(health.json.counts.personas, 1);
+  assert.equal(health.json.counts.personas, personas.json.items.length);
+  assert.ok(health.json.counts.personas >= 1);
   assert.ok(Array.isArray(health.json.warnings));
 });
 

@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 const root = mkdtempSync(join(tmpdir(), 'yebian-test-'));
 process.env.DSH_YEBIAN_TEST = '1';
@@ -111,7 +113,30 @@ ok('坏 JSON 降级为旁白且留下 warning', () => {
   assert.match(r.warning, /JSON/);
 });
 
-// 6. 数据只在测试目录
+// 6. 角色数量不设上限（创建 / 更新 / 保存 / 提示词）
+ok('剧场角色数量不设上限', () => {
+  const many = [];
+  for (let i = 0; i < 12; i += 1) many.push(store.savePersona({ name: '群像' + i, age: 20 + i }));
+  const ids = many.map((p) => p.id);
+  const sess = store.createSession({ room: 'room2', cast: ids, scene: '天台' });
+  assert.equal(sess.cast.length, 12);
+
+  const upd = store.updateSession(sess.id, { cast: [...ids, ids[0]] });
+  assert.equal(upd.cast.length, 12, '去重后应保留 12 个');
+
+  const cfg = store.saveRoom('room2', { cast: ids });
+  assert.equal(cfg.cast.length, 12);
+
+  const sys = prompts.buildScenePrompt(many, '天台', [], {}, {});
+  for (const p of many) assert.ok(sys.includes(p.name), '提示词漏了 ' + p.name);
+
+  const solo = store.createSession({ room: 'room1', cast: ids });
+  assert.equal(solo.cast.length, 1, '房间一仍然只保留 1 个角色');
+  const soloUpd = store.updateSession(solo.id, { cast: ids });
+  assert.equal(soloUpd.cast.length, 1, '房间一更新也不能变成多人');
+});
+
+// 7. 数据只在测试目录
 ok('数据只落在自己的目录', () => {
   const cfg = readFileSync(join(store.DIR, 'config.json'), 'utf8');
   assert.ok(cfg.length > 0);
@@ -144,7 +169,20 @@ ok('默认人设/头像/表情只铺一次', () => {
   assert.equal(existsSync(join(store.DIR, 'personas', 'per_default.json')), false);
 });
 
-// 8. 客户端写请求必须带插件前缀（否则 POST 会打到 DSH 根路由，回 405）
+// 8. 物理隔离闸：数据目录指到 cortex 记忆目录，必须拒绝启动
+ok('数据目录指向记忆目录会拒绝启动', () => {
+  const bad = join(root, 'cortex-memory', 'data');
+  mkdirSync(bad, { recursive: true });
+  const storeUrl = pathToFileURL(join(import.meta.dirname, '..', 'lib', 'store.js')).href;
+  const r = spawnSync(process.execPath, ['-e', `import(${JSON.stringify(storeUrl)})`], {
+    env: { ...process.env, DSH_YEBIAN_TEST: '1', DSH_YEBIAN_DIR: bad },
+    encoding: 'utf8',
+  });
+  assert.notEqual(r.status, 0, '指向 cortex-memory 时进程不应正常退出');
+  assert.match(String(r.stderr), /拒绝启动/);
+});
+
+// 9. 客户端写请求必须带插件前缀（否则 POST 会打到 DSH 根路由，回 405）
 ok('client 写请求带 /__yebian 前缀', () => {
   const src = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
   assert.match(src, /const full = API \+ url;/);
