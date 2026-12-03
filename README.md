@@ -11,6 +11,16 @@
 
 > 只写**虚构成年人**。人设的年龄必填，低于 18 岁会被服务端直接拒绝保存。不写真实人物、不写未成年人。
 
+## 和 DSH 原本的记忆完全隔离（重点）
+
+夜笺**不接** DSH 的会话/记忆服务，也**不读写** `~/.dsh/sessions` 或 cortex 的 SQLite。
+
+- 数据只落在 `~/.dsh/dsh-yebian/<profile>/`；里面的 `sessions/`、`memory/` 是插件自己的同名子目录，和 DSH 的会话/记忆不是同一份东西。
+- 启动时有物理隔离闸：数据目录只要碰到 `cortex-memory`、`cortex.sqlite`、`affection-memory`，直接拒绝启动（有负向测试）。
+- 插件只从 host 拿 `webServer` 注册路由，不 `get`/`inject` 任何 DSH 记忆或会话服务；剧情文本不会写进 DSH 的上下文/记忆。
+- 发布包不含 `config.json`、`sessions/`、`memory/`、API Key；卸载插件也不会碰 DSH 的数据。
+- 记忆是「会话 × 角色」的独立文件，只喂给夜笺自己的提示词，不进入 DSH 的记忆库。
+
 ## 安装
 
 **一键包（Windows，推荐给普通用户）**
