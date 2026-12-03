@@ -2,6 +2,10 @@
 
 给 DSH 的一个**对话小说工作室**：写暧昧向的成年人对话与场景，数据完全留在插件自己的目录里。
 
+> **English**: Night Letter (夜笺) is a local-first dialogue-fiction studio for DeepSeek Harness (DSH). Two rooms — 1:1 chat and a 2–3 character scene — with per-session × per-character memory, stickers, wallpapers and music. Data stays under `~/.dsh/dsh-yebian`.
+>
+> **搜索关键词 / Search terms**: DSH 插件、DeepSeek Harness 插件、对话小说、角色扮演、互动小说、chat novel、interactive fiction、AI roleplay、character chat、local-first、dsh-plugin、deepseek-harness.
+
 - **房间一 · 对谈**：你和一个角色逐句聊。她说的话在旁边，头像跟着；可以互发表情图。
 - **房间二 · 剧场**：选 2–3 个角色，给一句场景，她们自行互动，旁白把镜头接起来；可手动「继续」，也可自动连播。
 
