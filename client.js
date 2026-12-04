@@ -65,6 +65,7 @@ window.__ModuleLoader__.load({
       text: '#eef2ff',
       muted: 'rgba(232,238,255,0.62)',
       brand: '#5b7cfa',
+      danger: '#ff7b7b',
       idle: 'rgba(232,238,255,0.45)',
     };
 
@@ -1324,13 +1325,13 @@ window.__ModuleLoader__.load({
             h(Field, { label: '超时（毫秒）' }, h('input', { type: 'number', value: form.timeoutMs, onChange: set('timeoutMs'), style: input })),
           ),
           h(Field, {
-            label: 'API Key' + (llm.hasKey ? '（已保存，留空 = 不改）' : ''),
-            hint: '明文存在本实例的 config.json 里（不加密），不回传页面；介意就填上面的环境变量名。',
-          }, h('input', { type: 'password', value: form.apiKey, onChange: set('apiKey'), style: input, placeholder: llm.hasKey ? '已保存（留空不改）' : 'sk-…' })),
-          h(Field, {
-            label: '或者：读环境变量名',
-            hint: '填了就优先从环境变量取 key（例如 DEEPSEEK_API_KEY），适合不想把 key 落在文件里的情况。',
+            label: 'API Key 环境变量名（必填）',
+            hint: '插件不再把 key 写进 config；只读这个环境变量。填完要完全退出 DSH 再开，环境变量才会注入宿主。',
           }, h('input', { value: form.apiKeyEnv, onChange: set('apiKeyEnv'), style: input, placeholder: 'DEEPSEEK_API_KEY' })),
+          h('div', { style: { fontSize: 12, color: llm.hasKey ? T.muted : T.danger, marginBottom: 10 } },
+            llm.hasKey
+              ? '当前环境变量里已有 key。'
+              : '当前环境变量里没有 key：测试会失败，先去系统/启动脚本里设置它，再重启 DSH。'),
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 } },
             h(Field, { label: '温度' }, h('input', { type: 'number', step: 0.05, min: 0, max: 2, value: form.temperature, onChange: set('temperature'), style: input })),
             h(Field, { label: '单次上限 tokens' }, h('input', { type: 'number', value: form.maxTokens, onChange: set('maxTokens'), style: input })),

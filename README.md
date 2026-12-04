@@ -25,7 +25,7 @@
 
 **一键包（Windows，推荐给普通用户）**
 
-下载 Release 里的 `dsh-yebian-0.2.3-oneclick.zip`，解压后双击 `install.cmd`。
+下载 Release 里的 `dsh-yebian-0.2.5-oneclick.zip`，解压后双击 `install.cmd`。
 它会自动找到 DSH 的 CLI、把插件装进当前 profile 并启用 bundle；装完**完全退出 DSH 再打开**。
 
 **npm**
@@ -36,7 +36,7 @@ dsh plugin add dsh-yebian
 
 **图形界面**
 
-`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.2.3.tgz`。
+`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.2.5.tgz`。
 
 装完**重启 DSH**（host 是主进程加载的），左侧栏会出现「夜笺」。
 
@@ -70,7 +70,7 @@ dsh plugin add dsh-yebian
 | 背景 | 图片 / 循环视频；设为房间一或房间二的背景；支持拖入上传 |
 | 音乐 | 上传、播放、设给某个房间、音量 |
 | 模板 | 对谈 / 剧场 / 提炼 / 文风四段提示词，随时改，立刻生效 |
-| 接入 | OpenAI 兼容接口：地址、模型、Key（或环境变量名）、温度、token、历史条数 |
+| 接入 | OpenAI 兼容接口：地址、模型、Key 环境变量名、温度、token、历史条数 |
 
 ## 数据在哪
 
@@ -94,7 +94,7 @@ dsh plugin add dsh-yebian
 - 想换位置：环境变量 `DSH_YEBIAN_DIR`，**只在 `DSH_YEBIAN_TEST=1` 时生效**（测试用）。
   ⚠️ `DSH_YEBIAN_TEST=1` 会同时放开 CSRF 旁路和目录限制，**绝不要在正式环境设这个变量**。
 - 卸载插件不会删数据；删掉上面这个目录就是彻底清空。
-- **发布包里没有 `sessions/`、`memory/`、`config.json`**：会话、记忆、API Key 只在本机生成，不会随包或随升级带走。
+- **发布包里没有 `sessions/`、`memory/`、`config.json`**：会话、记忆只在本机生成；API Key 不落盘，不会随包或随升级带走。
 
 ## 题目外的话：怎么让它更像「她」
 
@@ -107,8 +107,8 @@ dsh plugin add dsh-yebian
 
 - 只调你在「接入」页填的地址，不经过 DSH 的模型通道，也不读 DSH 的凭据。
 - API 的用量与费用由你和你的服务商结算。
-- Key 只存在 `config.json` 里；页面永远拿不到明文（只显示「已保存」）。也可以填环境变量名，优先从环境变量读。
-  ⚠️ `config.json` 里的 key 是**明文**（本机文件，不加密）。如果介意，请在「接入」页填环境变量名（如 `DEEPSEEK_API_KEY`），把 key 放在环境变量里。
+- Key 不再写进 `config.json`：接入页只填**环境变量名**，插件从进程环境读；页面拿不到明文。
+  ⚠️ 设置环境变量后要**完全退出 DSH 再打开**，宿主进程才会拿到新值；主/寒各用各的变量名，别共用一把 key。
 - 所有请求从本机直接发出：**接口方能看到你发送的剧情文本和提示词**。
 
 ## 安全
