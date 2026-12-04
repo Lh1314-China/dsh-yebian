@@ -25,7 +25,7 @@
 
 **一键包（Windows，推荐给普通用户）**
 
-下载 Release 里的 `dsh-yebian-0.2.2-oneclick.zip`，解压后双击 `install.cmd`。
+下载 Release 里的 `dsh-yebian-0.2.3-oneclick.zip`，解压后双击 `install.cmd`。
 它会自动找到 DSH 的 CLI、把插件装进当前 profile 并启用 bundle；装完**完全退出 DSH 再打开**。
 
 **npm**
@@ -36,7 +36,7 @@ dsh plugin add dsh-yebian
 
 **图形界面**
 
-`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.2.2.tgz`。
+`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.2.3.tgz`。
 
 装完**重启 DSH**（host 是主进程加载的），左侧栏会出现「夜笺」。
 
@@ -121,7 +121,7 @@ dsh plugin add dsh-yebian
 ## 兼容性
 
 - `dsh`：`>=0.2.1-rc.2 <0.5.0`；Node `>=22.13`。
-- 只用 Node 内置模块，没有第三方依赖；没有 `webServer` 的 profile 会明确警告，不会静默消失。
+- 运行时只用 Node 内置模块；`Config` 投影额外依赖 `@deepseek-ai/schemastery` + `@deepseek-ai/cosmokit`（仅用于设置页 schema，拿不到时降级为无 Config，不影响插件本体）。没有 `webServer` 的 profile 会明确警告，不会静默消失。
 
 ## 发布注意（重要）
 
