@@ -17,6 +17,22 @@ import {
 
 export const name = 'dsh-yebian';
 
+let Schema = null;
+try {
+  const mod = await import('@deepseek-ai/schemastery');
+  Schema = mod.default ?? mod;
+} catch {
+  Schema = null;
+}
+
+/**
+ * 行配置：用于 Config.listConfigs / 设置页投影。
+ * 插件自己的 LLM/房间配置仍在数据目录的 config.json（不在这里）。
+ */
+export const Config = Schema ? Schema.object({
+  enabled: Schema.boolean().default(true).description('总开关；关闭后不挂载 /__yebian 路由'),
+}) : undefined;
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CSRF_TOKEN = randomBytes(24).toString('hex');
 const MAX_JSON = 2 * 1024 * 1024;
@@ -234,6 +250,11 @@ function decodeHeader(v) {
 }
 
 export function apply(ctx, config) {
+  const cfg = config || {};
+  if (cfg.enabled === false) {
+    try { console.log('[yebian] 行配置 enabled=false，本次不挂载'); } catch { /* ignore */ }
+    return;
+  }
   store.ensureDirs();
   const seeded = store.seedAssets(join(HERE, 'assets'));
   if (seeded && seeded.added && seeded.added.length) {

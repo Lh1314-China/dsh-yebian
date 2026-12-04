@@ -1325,7 +1325,7 @@ window.__ModuleLoader__.load({
           ),
           h(Field, {
             label: 'API Key' + (llm.hasKey ? '（已保存，留空 = 不改）' : ''),
-            hint: '只存在插件自己的 config.json 里，不回传到页面，也不进 DSH 配置。',
+            hint: '明文存在本实例的 config.json 里（不加密），不回传页面；介意就填上面的环境变量名。',
           }, h('input', { type: 'password', value: form.apiKey, onChange: set('apiKey'), style: input, placeholder: llm.hasKey ? '已保存（留空不改）' : 'sk-…' })),
           h(Field, {
             label: '或者：读环境变量名',

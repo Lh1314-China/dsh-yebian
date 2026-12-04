@@ -2,7 +2,7 @@
 
 给 DSH 的一个**对话小说工作室**：写暧昧向的成年人对话与场景，数据完全留在插件自己的目录里。
 
-> **English**: Night Letter (夜笺) is a local-first dialogue-fiction studio for DeepSeek Harness (DSH). Two rooms — 1:1 chat and a scene with 2 or more characters (no upper limit) — with per-session × per-character memory, stickers, wallpapers and music. Data stays under `~/.dsh/dsh-yebian`.
+> **English**: Night Letter (夜笺) is a local-first dialogue-fiction studio for DeepSeek Harness (DSH). Two rooms — 1:1 chat and a scene with 2 or more characters (no upper limit) — with per-session × per-character memory, stickers, wallpapers and music. Data stays under `DSH_HOME/dsh-yebian` (default `~/.dsh/dsh-yebian`).
 >
 > **搜索关键词 / Search terms**: DSH 插件、DeepSeek Harness 插件、对话小说、角色扮演、互动小说、chat novel、interactive fiction、AI roleplay、character chat、local-first、dsh-plugin、deepseek-harness.
 
@@ -15,7 +15,7 @@
 
 夜笺**不接** DSH 的会话/记忆服务，也**不读写** `~/.dsh/sessions` 或 cortex 的 SQLite。
 
-- 数据只落在 `~/.dsh/dsh-yebian/<profile>/`；里面的 `sessions/`、`memory/` 是插件自己的同名子目录，和 DSH 的会话/记忆不是同一份东西。
+- 数据只落在 `DSH_HOME/dsh-yebian/<profile>/`（没设 `DSH_HOME` 时是 `~/.dsh/dsh-yebian/<profile>/`）；里面的 `sessions/`、`memory/` 是插件自己的同名子目录，和 DSH 的会话/记忆不是同一份东西。
 - 启动时有物理隔离闸：数据目录只要碰到 `cortex-memory`、`cortex.sqlite`、`affection-memory`，直接拒绝启动（有负向测试）。
 - 插件只从 host 拿 `webServer` 注册路由，不 `get`/`inject` 任何 DSH 记忆或会话服务；剧情文本不会写进 DSH 的上下文/记忆。
 - 发布包不含 `config.json`、`sessions/`、`memory/`、API Key；卸载插件也不会碰 DSH 的数据。
@@ -25,7 +25,7 @@
 
 **一键包（Windows，推荐给普通用户）**
 
-下载 Release 里的 `dsh-yebian-0.2.1-oneclick.zip`，解压后双击 `install.cmd`。
+下载 Release 里的 `dsh-yebian-0.2.2-oneclick.zip`，解压后双击 `install.cmd`。
 它会自动找到 DSH 的 CLI、把插件装进当前 profile 并启用 bundle；装完**完全退出 DSH 再打开**。
 
 **npm**
@@ -36,7 +36,7 @@ dsh plugin add dsh-yebian
 
 **图形界面**
 
-`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.2.1.tgz`。
+`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.2.2.tgz`。
 
 装完**重启 DSH**（host 是主进程加载的），左侧栏会出现「夜笺」。
 
@@ -75,7 +75,7 @@ dsh plugin add dsh-yebian
 ## 数据在哪
 
 ```
-~/.dsh/dsh-yebian/<profile>/
+<DSH_HOME>/dsh-yebian/<profile>/
   config.json            接口、模板、房间设置
   personas/              人设，一人一个 json
   sessions/              会话 .jsonl + .meta.json
@@ -85,8 +85,11 @@ dsh plugin add dsh-yebian
   assets/                背景、视频、音乐
 ```
 
+- **数据根跟随 `DSH_HOME`**：第二个 DSH（不同 `DSH_HOME`）会用自己的 `dsh-yebian` 目录，不共用主房间的数据。
+  没设 `DSH_HOME` 时默认 `~/.dsh/dsh-yebian`。
+
 - 按 profile 自动隔离；换 profile 就是另一套数据。**以 `link/` 本地目录方式安装时**，
-  路径里没有 `profiles/<name>/`，数据会落在 `~/.dsh/dsh-yebian/` 根目录；npm 安装则按 profile 分开。
+  路径里没有 `profiles/<name>/`，数据会落在 `<DSH_HOME>/dsh-yebian/` 根目录；npm 安装则按 profile 分开。
 - **不读也不写** DSH 的会话、cortex 记忆、~/.dsh/sessions。
 - 想换位置：环境变量 `DSH_YEBIAN_DIR`，**只在 `DSH_YEBIAN_TEST=1` 时生效**（测试用）。
   ⚠️ `DSH_YEBIAN_TEST=1` 会同时放开 CSRF 旁路和目录限制，**绝不要在正式环境设这个变量**。
@@ -105,6 +108,7 @@ dsh plugin add dsh-yebian
 - 只调你在「接入」页填的地址，不经过 DSH 的模型通道，也不读 DSH 的凭据。
 - API 的用量与费用由你和你的服务商结算。
 - Key 只存在 `config.json` 里；页面永远拿不到明文（只显示「已保存」）。也可以填环境变量名，优先从环境变量读。
+  ⚠️ `config.json` 里的 key 是**明文**（本机文件，不加密）。如果介意，请在「接入」页填环境变量名（如 `DEEPSEEK_API_KEY`），把 key 放在环境变量里。
 - 所有请求从本机直接发出：**接口方能看到你发送的剧情文本和提示词**。
 
 ## 安全

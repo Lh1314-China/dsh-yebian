@@ -169,7 +169,20 @@ ok('默认人设/头像/表情只铺一次', () => {
   assert.equal(existsSync(join(store.DIR, 'personas', 'per_default.json')), false);
 });
 
-// 8. 物理隔离闸：数据目录指到 cortex 记忆目录，必须拒绝启动
+// 8. 数据根必须跟随 DSH_HOME，不能写死 ~/.dsh
+ok('数据根跟随 DSH_HOME', () => {
+  const home = mkdtempSync(join(tmpdir(), 'yebian-home-'));
+  const storeUrl = pathToFileURL(join(import.meta.dirname, '..', 'lib', 'store.js')).href;
+  const r = spawnSync(process.execPath, ['-e', `import(${JSON.stringify(storeUrl)}).then((m) => console.log(m.DIR))`], {
+    env: { ...process.env, DSH_HOME: home, DSH_YEBIAN_TEST: '' },
+    encoding: 'utf8',
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.trim(), join(home, 'dsh-yebian'));
+  rmSync(home, { recursive: true, force: true });
+});
+
+// 9. 物理隔离闸：数据目录指到 cortex 记忆目录，必须拒绝启动
 ok('数据目录指向记忆目录会拒绝启动', () => {
   const bad = join(root, 'cortex-memory', 'data');
   mkdirSync(bad, { recursive: true });
