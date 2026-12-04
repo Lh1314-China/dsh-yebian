@@ -2,9 +2,69 @@
   "items": [
     {
       "file": "sticker-01.jpg",
-      "label": "微信图片_20261202195824_45_4",
+      "label": "表情01",
       "trigger": "",
       "at": 1796288131175
+    },
+    {
+      "file": "sticker-02.jpg",
+      "label": "表情02",
+      "trigger": "",
+      "at": 1796358188727
+    },
+    {
+      "file": "sticker-03.jpg",
+      "label": "表情03",
+      "trigger": "",
+      "at": 1796358188775
+    },
+    {
+      "file": "sticker-04.jpg",
+      "label": "表情04",
+      "trigger": "",
+      "at": 1796358188816
+    },
+    {
+      "file": "sticker-05.jpg",
+      "label": "表情05",
+      "trigger": "",
+      "at": 1796358188856
+    },
+    {
+      "file": "sticker-06.jpg",
+      "label": "表情06",
+      "trigger": "",
+      "at": 1796358188889
+    },
+    {
+      "file": "sticker-07.jpg",
+      "label": "表情07",
+      "trigger": "",
+      "at": 1796358188925
+    },
+    {
+      "file": "sticker-08.jpg",
+      "label": "表情08",
+      "trigger": "",
+      "at": 1796358188984
+    },
+    {
+      "file": "sticker-09.jpg",
+      "label": "表情09",
+      "trigger": "",
+      "at": 1796358189019
+    },
+    {
+      "file": "sticker-10.jpg",
+      "label": "表情10",
+      "trigger": "",
+      "at": 1796358189060
+    },
+    {
+      "file": "sticker-11.jpg",
+      "label": "表情11",
+      "trigger": "",
+      "at": 1796358189096
     }
   ]
 }
