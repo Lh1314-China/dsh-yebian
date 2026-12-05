@@ -9,7 +9,8 @@ window.__ModuleLoader__.load({
   factory: (require) => {
     const React = require('react');
     const h = React.createElement;
-    const { useState, useEffect, useRef, useCallback, useMemo } = React;
+    const { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } = React;
+    const useIsoLayoutEffect = useLayoutEffect || useEffect;
 
     const ID = 'yebian';
     const API = '/__yebian';
@@ -244,6 +245,148 @@ window.__ModuleLoader__.load({
     }
 
     // ── Shell ──────────────────────────────────────────────────────
+    // 沉浸暗色：夜笺面板可见期间覆盖 DSH 主题 token，切走/卸载立刻还原。
+    // 不能只依赖 unmount：DSH 可能 keep-alive 隐藏面板，所以额外做可见性巡检，
+    // 并用单例 style 避免双面板重复注入。
+    const DARK_CSS = [
+      'html,body{',
+      'background:radial-gradient(ellipse 90% 70% at 28% 12%, #17223d 0%, #10182b 44%, #080b14 100%) !important;',
+      'background-attachment:fixed !important;',
+      'color-scheme:dark !important;}',
+      // 不再猜 DSH 的嵌套层数：挂载时给 <html> 加类，只让 #root 透明
+      'html.yebian-immersive #root{background-color:transparent !important;}',
+      ':root,body{',
+      '--dsw-alias-bg-base:#080b14 !important;',
+      '--dsw-alias-bg-layer-1:rgba(15,22,40,0.74) !important;',
+      '--dsw-alias-bg-layer-2:rgba(21,29,51,0.80) !important;',
+      '--dsw-alias-bg-overlay:#151d33 !important;',
+      '--dsw-alias-border-l1:rgba(150,180,255,0.14) !important;',
+      '--dsw-alias-border-l2:rgba(150,180,255,0.22) !important;',
+      '--dsw-alias-brand-primary:#6b9bff !important;',
+      '--dsw-alias-label-primary:#e8ecf6 !important;',
+      '--dsw-alias-label-secondary:rgba(232,236,246,0.72) !important;',
+      '--dsw-alias-state-idle-primary:rgba(232,236,246,0.45) !important;',
+      '--dsw-specific-sidebar-fill:rgba(12,18,34,0.66) !important;',
+      '}',
+      // DSH 的「新会话」按钮硬编码白底，不跟 token；只压这一个，不动夜笺自己的按钮。
+      // 中英文 aria-label 都兜一下，DSH 切语言时不至于漏。
+      '#root button[aria-label="新建会话"], #root [role="button"][aria-label="新建会话"], #root button[aria-label="New chat"], #root [role="button"][aria-label="New chat"], #root button[aria-label="New session"], #root [role="button"][aria-label="New session"]{',
+      'background-color:rgba(24,33,58,0.92) !important;',
+      'color:#e8ecf6 !important;',
+      'border-color:rgba(150,180,255,0.16) !important;',
+      '}',
+    ].join('');
+
+    function applyYebianDark() {
+      try {
+        document.documentElement.classList.add('yebian-immersive')
+        let el = document.querySelector('style[data-yebian-immersive]');
+        if (!el) {
+          el = document.createElement('style');
+          el.setAttribute('data-yebian-immersive', '');
+          document.head.appendChild(el);
+        }
+        // 文本没变就别重写：给 <style> 赋同样内容也会触发一次 CSSOM 重解析
+        if (el.textContent !== DARK_CSS) el.textContent = DARK_CSS;
+      } catch { /* 注入失败不致命，页面照常可用 */ }
+    }
+
+    function removeYebianDark() {
+      try {
+        document.documentElement.classList.remove('yebian-immersive');
+        document.querySelectorAll('style[data-yebian-immersive]').forEach((el) => el.remove());
+      } catch { /* ignore */ }
+    }
+
+    function visibleYebianRoots() {
+      try {
+        const vw = window.innerWidth || 0;
+        const vh = window.innerHeight || 0;
+        return [...document.querySelectorAll('#yebian-root')].filter((el) => {
+          if (!el.isConnected) return false;
+          // 优先用原生 checkVisibility：它会算祖先 overflow 裁剪、opacity、content-visibility，
+          // 比 getComputedStyle + rect 的自拼判断准。老浏览器不支持时再退回下面那套。
+          if (typeof el.checkVisibility === 'function') {
+            try {
+              if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+            } catch { /* 老浏览器不认参数，退回 rect */ }
+          } else {
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+          }
+          const r = el.getBoundingClientRect();
+          // 被挪到屏外、或尺寸被压成 0 的面板，getClientRects 仍可能非空；按视口交集再筛一次。
+          return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw;
+        });
+      } catch { return []; }
+    }
+
+    // 暗色只跟「夜笺 Shell 还挂着几个」走。
+    // 上一版在 unmount 清理里补了一次 setTimeout 复查：React 还宿主退出帧时
+    // #yebian-root 仍在文档里，那一拍又把 style 补了回去 → 整页永远停暗。
+    let yebianMounts = 0;
+    let yebianMountedAt = 0;
+    let yebianInvisibleTicks = 0;
+    let yebianSeenRoot = false;
+    let prewarmTimer = 0;
+
+    // 点侧栏图标时先上色，别等面板 mount 后的第一帧；2 秒内没进夜笺就自动撤回。
+    function prewarmYebianDark() {
+      applyYebianDark();
+      clearTimeout(prewarmTimer);
+      prewarmTimer = setTimeout(() => {
+        if (yebianMounts === 0) removeYebianDark();
+      }, 2000);
+      if (typeof window !== 'undefined') window.__yebianPrewarmTimer = prewarmTimer;
+    }
+
+    function useYebianDark() {
+      useIsoLayoutEffect(() => {
+        yebianMounts += 1;
+        yebianMountedAt = Date.now();
+        yebianInvisibleTicks = 0;
+        clearTimeout(prewarmTimer);
+        applyYebianDark();
+        return () => {
+          yebianMounts = Math.max(0, yebianMounts - 1);
+          // 归零就撤，绝不复查（复查会把样式补回来）；还有别的面板时它自己的 effect 再加。
+          if (yebianMounts === 0) {
+            yebianSeenRoot = false;
+            removeYebianDark();
+          }
+        };
+      }, []);
+    }
+
+    // 兜底双向对账（DSH 若把面板 keep-alive 藏起来、mounts 不归零）：
+    // 可见 → 补色；连续 2 拍不可见 → 撤；还没见过 root 时最多等 8 秒
+    //（bootstrap 慢的时候 root 还没渲染，不能按固定 1.5 秒就撤，否则会闪一下白）。
+    // 定时器挂在 window 上：插件热重载时先把上一份清掉，不叠加。
+    if (typeof window !== 'undefined') {
+      if (window.__yebianDarkTimer) {
+        try { clearInterval(window.__yebianDarkTimer); } catch { /* ignore */ }
+      }
+      const timer = setInterval(() => {
+        try {
+          if (yebianMounts === 0) {
+            yebianInvisibleTicks = 0;
+            yebianSeenRoot = false;
+            return;
+          }
+          if (visibleYebianRoots().length > 0) {
+            yebianSeenRoot = true;
+            yebianInvisibleTicks = 0;
+            applyYebianDark();
+            return;
+          }
+          if (!yebianSeenRoot && Date.now() - yebianMountedAt < 8000) return;
+          yebianInvisibleTicks += 1;
+          if (yebianInvisibleTicks === 2) removeYebianDark();
+        } catch { /* ignore */ }
+      }, 1000);
+      window.__yebianDarkTimer = timer;
+    }
+
     const TABS = [
       ['rooms', '房间'], ['sessions', '会话'], ['personas', '人设'], ['memory', '记忆'],
       ['stickers', '表情'], ['backgrounds', '背景'], ['music', '音乐'], ['templates', '模板'], ['api', '接入'],
@@ -258,6 +401,7 @@ window.__ModuleLoader__.load({
       const [memFocus, setMemFocus] = useState(null);
       const toastTimer = useRef(0);
       const bgm = useBgm();
+      useYebianDark();
 
       const show = useCallback((text, kind) => {
         setToast({ text, kind: kind || 'info' });
@@ -1325,13 +1469,13 @@ window.__ModuleLoader__.load({
             h(Field, { label: '超时（毫秒）' }, h('input', { type: 'number', value: form.timeoutMs, onChange: set('timeoutMs'), style: input })),
           ),
           h(Field, {
-            label: 'API Key 环境变量名（必填）',
-            hint: '插件不再把 key 写进 config；只读这个环境变量。填完要完全退出 DSH 再开，环境变量才会注入宿主。',
+            label: 'API Key' + (llm.hasKey ? '（已保存，留空 = 不改）' : ''),
+            hint: '明文存在本实例的 config.json 里（不加密），不回传页面；也可以只填下面的环境变量名。',
+          }, h('input', { type: 'password', value: form.apiKey, onChange: set('apiKey'), style: input, placeholder: llm.hasKey ? '已保存（留空不改）' : 'sk-…' })),
+          h(Field, {
+            label: '或者：读环境变量名',
+            hint: '直接填了 key 就用上面的；没填 key 时从这里取（例如 DEEPSEEK_API_KEY）。',
           }, h('input', { value: form.apiKeyEnv, onChange: set('apiKeyEnv'), style: input, placeholder: 'DEEPSEEK_API_KEY' })),
-          h('div', { style: { fontSize: 12, color: llm.hasKey ? T.muted : T.danger, marginBottom: 10 } },
-            llm.hasKey
-              ? '当前环境变量里已有 key。'
-              : '当前环境变量里没有 key：测试会失败，先去系统/启动脚本里设置它，再重启 DSH。'),
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 } },
             h(Field, { label: '温度' }, h('input', { type: 'number', step: 0.05, min: 0, max: 2, value: form.temperature, onChange: set('temperature'), style: input })),
             h(Field, { label: '单次上限 tokens' }, h('input', { type: 'number', value: form.maxTokens, onChange: set('maxTokens'), style: input })),
@@ -1355,7 +1499,12 @@ window.__ModuleLoader__.load({
         if (!slots) return;
         slots.inject('sidebar.panellist', () => slots.register(
           { name: 'sidebar.panellist', id: ID, order: 64, label: '夜笺' },
-          () => h(Icon),
+          () => h('span', {
+            style: { display: 'contents' },
+            onMouseDown: prewarmYebianDark,
+            onClick: prewarmYebianDark,
+            onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') prewarmYebianDark(); },
+          }, h(Icon)),
         ));
         slots.inject('main', () => slots.register(
           { name: 'main', key: ID },

@@ -8,6 +8,7 @@
 
 - **房间一 · 对谈**：你和一个角色逐句聊。她说的话在旁边，头像跟着；可以互发表情图。
 - **房间二 · 剧场**：选 2 个以上角色（**不设上限**），给一句场景，她们自行互动，旁白把镜头接起来；可手动「继续」，也可自动连播。人数越多，提示词越长，实际能塞多少取决于你所接模型的上下文。
+- **沉浸暗色**：进入夜笺时临时把 DSH 面板切成暗色，切走/关闭自动还原；不改宿主主题设置，也不写 `localStorage`。
 
 > 只写**虚构成年人**。人设的年龄必填，低于 18 岁会被服务端直接拒绝保存。不写真实人物、不写未成年人。
 
@@ -25,7 +26,7 @@
 
 **一键包（Windows，推荐给普通用户）**
 
-下载 Release 里的 `dsh-yebian-0.2.5-oneclick.zip`，解压后双击 `install.cmd`。
+下载 Release 里的 `dsh-yebian-0.2.7-oneclick.zip`，解压后双击 `install.cmd`。
 它会自动找到 DSH 的 CLI、把插件装进当前 profile 并启用 bundle；装完**完全退出 DSH 再打开**。
 
 **npm**
@@ -36,7 +37,7 @@ dsh plugin add dsh-yebian
 
 **图形界面**
 
-`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.2.5.tgz`。
+`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.2.7.tgz`。
 
 装完**重启 DSH**（host 是主进程加载的），左侧栏会出现「夜笺」。
 
@@ -138,6 +139,20 @@ dsh plugin add dsh-yebian
 
 下游拿这个包做商业产品时，必须替换掉 `assets/` 里的非商用音乐；代码本身不受影响。
 
+
+## 更新记录
+
+### 0.2.7（2026-12-05）
+
+沉浸暗色的生命周期收口（砚审 0.2.6 的两条 P2 + 三条残余风险）：
+
+- **巡检改双向对账**：可见 → 补上暗色；连续 2 拍不可见才撤；还没见过 `#yebian-root` 时最多等 8 秒（bootstrap 慢的时候不要按固定 1.5 秒就撤，否则会闪一下白）。修掉「单向闸只会删不会补」。
+- **定时器持句柄**：存到 `window.__yebianDarkTimer`（prewarm 的 2 秒 timer 也挂 `window.__yebianPrewarmTimer`），插件热重载时先清上一份，不再叠加空转。
+- **可见性判断优先 `checkVisibility()`**：会算祖先 `overflow` 裁剪、opacity、content-visibility；老浏览器再退回 `getComputedStyle` + rect。
+- **不再猜 DSH 嵌套层数**：挂载时给 `<html>` 加 `yebian-immersive` 类，只压 `:root,body` token + `#root` 透明（原来的 `#root>div>div>div` 四层选择器删掉）。
+- **样式不重复重写**：`<style>` 内容没变就不赋值，避免每秒一次 CSSOM 重解析。
+- **「新建会话」按钮**：中文 + 英文（`New chat` / `New session`）`aria-label` 都兜一下。
+- **prewarm 的 2 秒 timer 存句柄**，挂载后清掉。
 
 ## 许可
 

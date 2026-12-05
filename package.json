@@ -1,6 +1,6 @@
 {
   "name": "dsh-yebian",
-  "version": "0.2.5",
+  "version": "0.2.7",
   "type": "module",
   "description": "Night Letter (夜笺) — a self-contained dialogue-fiction studio for DSH: two rooms (one-on-one talk and a scene with 2 or more characters, no upper limit), per-session and per-character memory, sticker galleries, wallpapers, music, and an editable OpenAI-compatible endpoint. Data lives entirely in the plugin's own directory.",
   "dependencies": {
