@@ -67,36 +67,42 @@ ok('删除记忆', () => {
   assert.equal(store.getMemory(sess.id, alice.id).length, 0);
 });
 
-// 4. 配置 / key：只走环境变量，不落盘
+// 4. 配置 / key：默认直接填，环境变量作备用
 process.env.YEBIAN_TEST_KEY = 'sk-env-secret';
-store.saveLlm({ baseURL: 'https://example.test/v1', model: 'm1', apiKeyEnv: 'YEBIAN_TEST_KEY', apiKey: 'sk-must-not-be-written' });
-ok('key 从环境变量读，config 里没有 apiKey', () => {
-  assert.equal(store.getLlm().apiKey, 'sk-env-secret');
-  assert.equal('apiKey' in store.getConfig().llm, false);
-});
-ok('redacted 不带明文 key，只报环境变量有没有', () => {
+store.saveLlm({ baseURL: 'https://example.test/v1', model: 'm1', apiKey: 'sk-secret-value' });
+ok('直接填的 key 能读回，redacted 不带明文', () => {
+  assert.equal(store.getLlm().apiKey, 'sk-secret-value');
   const r = store.redactedLlm();
   assert.equal(r.apiKey, '');
   assert.equal(r.hasKey, true);
 });
-ok('换模型不误清环境变量', () => {
+ok('空 key 不误清已有 key', () => {
   store.saveLlm({ apiKey: '', model: 'm2' });
-  assert.equal(store.getLlm().apiKey, 'sk-env-secret');
+  assert.equal(store.getLlm().apiKey, 'sk-secret-value');
   assert.equal(store.getConfig().llm.model, 'm2');
+});
+ok('clearKey 才清', () => {
+  store.saveLlm({ clearKey: true });
+  assert.equal(store.getLlm().apiKey, '');
+});
+ok('clearKey 优先于 ***，空白/控制字符不进 key', () => {
+  store.saveLlm({ apiKey: '  sk-clean-me  ' });
+  assert.equal(store.getLlm().apiKey, 'sk-clean-me');
+  store.saveLlm({ apiKey: '***' });
+  assert.equal(store.getLlm().apiKey, 'sk-clean-me');
+  store.saveLlm({ apiKey: '***', clearKey: true });
+  assert.equal(store.getLlm().apiKey, '');
+});
+ok('没填直接 key 时回退到环境变量', () => {
+  store.saveLlm({ apiKey: '', apiKeyEnv: 'YEBIAN_TEST_KEY' });
+  assert.equal(store.getLlm().apiKey, 'sk-env-secret');
+  assert.equal(store.redactedLlm().hasKey, true);
 });
 ok('清空环境变量名后读不到 key', () => {
   store.saveLlm({ apiKeyEnv: '' });
   delete process.env.YEBIAN_TEST_KEY;
   assert.equal(store.getLlm().apiKey, '');
   assert.equal(store.redactedLlm().hasKey, false);
-});
-ok('旧 config 里的明文 key 读到即抹掉', () => {
-  const cfgPath = join(store.DIR, 'config.json');
-  writeFileSync(cfgPath, JSON.stringify({ llm: { apiKey: 'sk-legacy-plain', apiKeyEnv: '' } }), 'utf8');
-  const cfg = store.getConfig();
-  assert.equal('apiKey' in cfg.llm, false);
-  const raw = JSON.parse(readFileSync(cfgPath, 'utf8'));
-  assert.equal('apiKey' in raw.llm, false);
 });
 
 // 5. 提示词

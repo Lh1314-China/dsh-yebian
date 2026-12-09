@@ -26,7 +26,7 @@
 
 **一键包（Windows，推荐给普通用户）**
 
-下载 Release 里的 `dsh-yebian-0.2.7-oneclick.zip`，解压后双击 `install.cmd`。
+下载 Release 里的 `dsh-yebian-0.2.8-oneclick.zip`，解压后双击 `install.cmd`。
 它会自动找到 DSH 的 CLI、把插件装进当前 profile 并启用 bundle；装完**完全退出 DSH 再打开**。
 
 **npm**
@@ -37,7 +37,7 @@ dsh plugin add dsh-yebian
 
 **图形界面**
 
-`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.2.7.tgz`。
+`Plugins → Add plugin` → 选这个目录（开发用）或 `dsh-yebian-0.2.8.tgz`。
 
 装完**重启 DSH**（host 是主进程加载的），左侧栏会出现「夜笺」。
 
@@ -141,6 +141,11 @@ dsh plugin add dsh-yebian
 
 
 ## 更新记录
+
+### 0.2.8（2026-12-09）
+
+- **修复 API Key 保存**：0.2.7 的 store 残留 env-only 逻辑（`saveLlm` 直接 `delete apiKey`），但客户端已恢复直填输入框，导致「保存成功、key 被丢弃、接入报没 key」。现在 store 重新支持直填，环境变量名作备用。
+- 真实 `/__yebian/config` 复测：保存后 `hasKey=true` 且磁盘有 key；清空后归零。
 
 ### 0.2.7（2026-12-05）
 

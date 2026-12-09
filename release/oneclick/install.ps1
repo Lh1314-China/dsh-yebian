@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$tgzName = 'dsh-yebian-0.2.7.tgz'
+$tgzName = 'dsh-yebian-0.2.8.tgz'
 $tgz = Join-Path $here $tgzName
 if (-not (Test-Path $tgz)) {
   Write-Host "[x] $tgzName not found next to this script." -ForegroundColor Red
